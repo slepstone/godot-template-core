@@ -3,11 +3,12 @@ extends Node
 
 const LocaleCatalog = preload("res://addons/bootstrap_core/data/localization/locale_catalog.gd")
 const LocaleCatalogEntry = preload("res://addons/bootstrap_core/data/localization/locale_catalog_entry.gd")
-const LOCALE_CATALOG: LocaleCatalog = preload("res://data/localization/locale_catalog.tres")
 const DisplaySettingsData = preload("res://addons/bootstrap_core/data/settings/display_settings_data.gd")
 
 signal data_changed
 signal locale_changed(locale: String)
+
+@export var locale_catalog: LocaleCatalog
 
 var _data: DisplaySettingsData
 
@@ -23,11 +24,17 @@ func get_snapshot() -> DisplaySettingsData:
 
 
 func get_locale_catalog() -> Array[LocaleCatalogEntry]:
-	return LOCALE_CATALOG.get_entries()
+	var catalog: LocaleCatalog = _require_locale_catalog()
+	if catalog == null:
+		return []
+	return catalog.get_entries()
 
 
 func detect_locale_from_os() -> String:
-	return LOCALE_CATALOG.detect_from_os(OS.get_locale(), OS.get_locale_language())
+	var catalog: LocaleCatalog = _require_locale_catalog()
+	if catalog == null:
+		return "en"
+	return catalog.detect_from_os(OS.get_locale(), OS.get_locale_language())
 
 
 func apply() -> void:
@@ -44,7 +51,10 @@ func set_window_mode(mode: DisplayServer.WindowMode) -> void:
 
 
 func set_locale(locale: String) -> void:
-	if not LOCALE_CATALOG.supports(locale):
+	var catalog: LocaleCatalog = _require_locale_catalog()
+	if catalog == null:
+		return
+	if not catalog.supports(locale):
 		push_warning("Settings: unsupported locale '%s'" % locale)
 		return
 	if _data.locale == locale:
@@ -56,4 +66,13 @@ func set_locale(locale: String) -> void:
 
 
 func _normalize_locale() -> void:
-	_data.locale = LOCALE_CATALOG.normalize(_data.locale)
+	var catalog: LocaleCatalog = _require_locale_catalog()
+	if catalog == null:
+		return
+	_data.locale = catalog.normalize(_data.locale)
+
+
+func _require_locale_catalog() -> LocaleCatalog:
+	if locale_catalog == null:
+		push_error("DisplaySettings: locale_catalog is not assigned")
+	return locale_catalog

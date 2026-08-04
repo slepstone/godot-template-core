@@ -186,6 +186,7 @@ func _create_settings() -> SettingsScript:
 	var audio_settings: AudioSettingsScript = AudioSettingsScript.new()
 	var display_settings: DisplaySettingsScript = DisplaySettingsScript.new()
 	var controls_settings: ControlsSettingsScript = ControlsSettingsScript.new()
+	display_settings.locale_catalog = load("res://data/localization/locale_catalog.tres") as LocaleCatalog
 	settings.add_child(audio_settings)
 	settings.add_child(display_settings)
 	settings.add_child(controls_settings)

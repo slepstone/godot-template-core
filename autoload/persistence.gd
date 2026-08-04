@@ -1,18 +1,32 @@
 extends Node
 
-const SLOT_COUNT: int = 3
-const CONFIG_PATH: String = "res://data/persistence/persistence_config.tres"
+enum StorageKind {
+	RESOURCE,
+	MEMORY,
+}
+
+@export var config: PersistenceConfig
+@export var storage_kind: StorageKind = StorageKind.RESOURCE
+@export var slot_count: int = 3
 
 var _persistence: PersistenceCore
 
 
 func _ready() -> void:
-	var config: PersistenceConfig = load(CONFIG_PATH) as PersistenceConfig
 	if config == null:
-		push_error("Persistence: missing config at %s" % CONFIG_PATH)
+		push_error("Persistence: config is not assigned")
 		return
-	_persistence = PersistenceCore.new(config, ResourcePersistenceStorage.new(), SLOT_COUNT)
+	var storage: PersistenceStorage = _make_storage()
+	_persistence = PersistenceCore.new(config, storage, slot_count)
 	_persistence.initialize()
+
+
+func _make_storage() -> PersistenceStorage:
+	match storage_kind:
+		StorageKind.MEMORY:
+			return MemoryPersistenceStorage.new()
+		_:
+			return ResourcePersistenceStorage.new()
 
 
 func has_active_save() -> bool:

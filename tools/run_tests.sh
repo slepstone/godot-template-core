@@ -10,7 +10,7 @@ TEMPLATE_SHELL="${TEMPLATE_SHELL:-${ROOT}/../godot-game-template}"
 DEV="${ROOT}/.dev_project"
 rm -rf "${DEV}"
 mkdir -p "${DEV}/addons/bootstrap_core" "${DEV}/data/localization" "${DEV}/data/persistence"
-mkdir -p "${DEV}/tests" "${DEV}/scenes/transitions" "${DEV}/scenes/loading" "${DEV}/scenes/ui"
+mkdir -p "${DEV}/tests" "${DEV}/scenes/transitions" "${DEV}/scenes/loading" "${DEV}/scenes/ui" "${DEV}/autoload"
 
 rsync -a \
 	--exclude '.git/' \
@@ -69,8 +69,7 @@ cat > "${DEV}/scenes/ui/menu_shell.tscn" <<'TSCN'
 [node name="MenuShell" type="Control"]
 TSCN
 
-# CI-only Scene Change composition (product composition lives in the Game Project shell).
-mkdir -p "${DEV}/autoload"
+# CI-only composition scenes (product composition lives in the Game Project shell).
 cat > "${DEV}/autoload/scene_change.tscn" <<'TSCN'
 [gd_scene format=3]
 
@@ -94,6 +93,45 @@ reveal_block_warning_timer = NodePath("RevealBlockWarningTimer")
 one_shot = true
 TSCN
 
+cat > "${DEV}/autoload/settings.tscn" <<'TSCN'
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/bootstrap_core/autoload/settings.gd" id="1_root"]
+[ext_resource type="Script" path="res://addons/bootstrap_core/autoload/audio_settings.gd" id="2_audio"]
+[ext_resource type="Script" path="res://addons/bootstrap_core/autoload/display_settings.gd" id="3_display"]
+[ext_resource type="Script" path="res://addons/bootstrap_core/autoload/controls_settings.gd" id="4_controls"]
+[ext_resource type="Resource" path="res://data/localization/locale_catalog.tres" id="5_locale_catalog"]
+
+[node name="Settings" type="Node" node_paths=PackedStringArray("_audio_settings", "_display_settings", "_controls_settings")]
+script = ExtResource("1_root")
+_audio_settings = NodePath("AudioSettings")
+_display_settings = NodePath("DisplaySettings")
+_controls_settings = NodePath("ControlsSettings")
+
+[node name="AudioSettings" type="Node" parent="."]
+script = ExtResource("2_audio")
+
+[node name="DisplaySettings" type="Node" parent="."]
+script = ExtResource("3_display")
+locale_catalog = ExtResource("5_locale_catalog")
+
+[node name="ControlsSettings" type="Node" parent="."]
+script = ExtResource("4_controls")
+TSCN
+
+cat > "${DEV}/autoload/persistence.tscn" <<'TSCN'
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/bootstrap_core/autoload/persistence.gd" id="1_persistence"]
+[ext_resource type="Resource" path="res://data/persistence/persistence_config.tres" id="2_config"]
+
+[node name="Persistence" type="Node"]
+script = ExtResource("1_persistence")
+config = ExtResource("2_config")
+storage_kind = 0
+slot_count = 3
+TSCN
+
 cat > "${DEV}/project.godot" <<'EOF'
 ; Engine configuration file.
 config_version=5
@@ -106,9 +144,9 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [autoload]
 
 BundleMount="*res://addons/bootstrap_core/autoload/bundle_mount.gd"
-Settings="*res://addons/bootstrap_core/autoload/settings.tscn"
+Settings="*res://autoload/settings.tscn"
 ActiveController="*res://addons/bootstrap_core/autoload/active_controller.gd"
-Persistence="*res://addons/bootstrap_core/autoload/persistence.gd"
+Persistence="*res://autoload/persistence.tscn"
 SceneChange="*res://autoload/scene_change.tscn"
 EOF
 
