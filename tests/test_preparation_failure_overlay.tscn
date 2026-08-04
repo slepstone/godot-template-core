@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dkvpgyfkxlr8u"]
+
+[ext_resource type="Script" uid="uid://cw5nibg56plhf" path="res://tests/test_preparation_failure_overlay.gd" id="1_test_overlay"]
+
+[node name="TestPreparationFailureOverlay" type="CanvasLayer"]
+script = ExtResource("1_test_overlay")

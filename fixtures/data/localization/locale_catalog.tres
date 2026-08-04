@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LocaleCatalog" format=3]
+
+[ext_resource type="Script" path="res://addons/bootstrap_core/data/localization/locale_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://addons/bootstrap_core/data/localization/locale_catalog_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="LocaleCatalogEntry_en"]
+script = ExtResource("2_entry")
+code = "en"
+display_key = "SETTINGS_LOCALE_EN"
+
+[sub_resource type="Resource" id="LocaleCatalogEntry_ja"]
+script = ExtResource("2_entry")
+code = "ja"
+display_key = "SETTINGS_LOCALE_JA"
+
+[sub_resource type="Resource" id="LocaleCatalogEntry_zh_CN"]
+script = ExtResource("2_entry")
+code = "zh_CN"
+display_key = "SETTINGS_LOCALE_ZH_CN"
+
+[sub_resource type="Resource" id="LocaleCatalogEntry_zh_TW"]
+script = ExtResource("2_entry")
+code = "zh_TW"
+display_key = "SETTINGS_LOCALE_ZH_TW"
+
+[resource]
+script = ExtResource("1_catalog")
+entries = Array[ExtResource("2_entry")]([SubResource("LocaleCatalogEntry_en"), SubResource("LocaleCatalogEntry_ja"), SubResource("LocaleCatalogEntry_zh_CN"), SubResource("LocaleCatalogEntry_zh_TW")])
+fallback_locale = "en"

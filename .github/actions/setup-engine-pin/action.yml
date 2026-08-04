@@ -1,0 +1,29 @@
+name: Setup Engine Pin
+description: Install Godot matching the repository Engine Pin (.godot-version), optionally with export templates.
+inputs:
+  include-templates:
+    description: Install Godot export templates
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Read Engine Pin
+      id: pin
+      shell: bash
+      run: |
+        set -euo pipefail
+        version="$(tr -d '[:space:]' < .godot-version)"
+        if [[ -z "${version}" ]]; then
+          echo "Engine Pin missing: .godot-version" >&2
+          exit 1
+        fi
+        echo "version=${version}" >> "${GITHUB_OUTPUT}"
+        echo "Engine Pin: ${version}"
+
+    - name: Setup Godot
+      uses: chickensoft-games/setup-godot@v2
+      with:
+        version: ${{ steps.pin.outputs.version }}
+        use-dotnet: false
+        include-templates: ${{ inputs.include-templates }}
