@@ -69,6 +69,31 @@ cat > "${DEV}/scenes/ui/menu_shell.tscn" <<'TSCN'
 [node name="MenuShell" type="Control"]
 TSCN
 
+# CI-only Scene Change composition (product composition lives in the Game Project shell).
+mkdir -p "${DEV}/autoload"
+cat > "${DEV}/autoload/scene_change.tscn" <<'TSCN'
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/bootstrap_core/autoload/scene_change.gd" id="1_scene_change"]
+[ext_resource type="PackedScene" path="res://scenes/transitions/fade_transition.tscn" id="2_fade_transition"]
+[ext_resource type="PackedScene" path="res://scenes/loading/preparation_failure_overlay.tscn" id="3_failure_overlay"]
+[ext_resource type="Script" path="res://addons/bootstrap_core/autoload/reveal_block_coordinator.gd" id="4_reveal_block_coordinator"]
+
+[node name="SceneChange" type="Node" node_paths=PackedStringArray("reveal_block_coordinator")]
+script = ExtResource("1_scene_change")
+default_transition_scene = ExtResource("2_fade_transition")
+preparation_fallback_scene = "res://scenes/ui/menu_shell.tscn"
+reveal_block_coordinator = NodePath("RevealBlockCoordinator")
+
+[node name="RevealBlockCoordinator" type="Node" parent="." node_paths=PackedStringArray("reveal_block_warning_timer")]
+script = ExtResource("4_reveal_block_coordinator")
+failure_overlay_scene = ExtResource("3_failure_overlay")
+reveal_block_warning_timer = NodePath("RevealBlockWarningTimer")
+
+[node name="RevealBlockWarningTimer" type="Timer" parent="RevealBlockCoordinator"]
+one_shot = true
+TSCN
+
 cat > "${DEV}/project.godot" <<'EOF'
 ; Engine configuration file.
 config_version=5
@@ -84,7 +109,7 @@ BundleMount="*res://addons/bootstrap_core/autoload/bundle_mount.gd"
 Settings="*res://addons/bootstrap_core/autoload/settings.tscn"
 ActiveController="*res://addons/bootstrap_core/autoload/active_controller.gd"
 Persistence="*res://addons/bootstrap_core/autoload/persistence.gd"
-SceneChange="*res://addons/bootstrap_core/autoload/scene_change.tscn"
+SceneChange="*res://autoload/scene_change.tscn"
 EOF
 
 cp "${ROOT}/.godot-version" "${DEV}/.godot-version"
