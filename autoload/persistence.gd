@@ -81,6 +81,10 @@ func commit_active_save() -> void:
 	_persistence.commit_active_save()
 
 
+func save_to_slot(slot: int) -> void:
+	_persistence.save_to_slot(slot)
+
+
 func save_and_clear_active() -> void:
 	_persistence.save_and_clear_active()
 

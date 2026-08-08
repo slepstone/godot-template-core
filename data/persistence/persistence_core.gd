@@ -137,6 +137,19 @@ func commit_active_save() -> void:
 	_active_dirty = false
 
 
+## Write Active Save payload to a chosen place and make it the Active Save.
+func save_to_slot(slot: int) -> void:
+	if not has_active_save():
+		push_error("Persistence: no Active Save to Save to Slot")
+		return
+	_validate_slot(slot)
+	_active_save.updated_unix = int(Time.get_unix_time_from_system())
+	_slots[slot] = _active_save.duplicate(true)
+	_write_save(slot)
+	_active_slot = slot
+	_active_dirty = false
+
+
 func save_and_clear_active() -> void:
 	if not has_active_save():
 		push_error("Persistence: no Active Save to save and clear")
